@@ -66,8 +66,10 @@ endif
 
 # TL-Verilog: generate src/*.sv from src/*.tlv with SandPiper-SaaS. Commit the result.
 # Debug signals (the .tlv's first line) are --debugSigsGtkwave, not --debugSigsYosys, whose (* keep *) costs area.
+# --compiler verilator: TT lints with Verilator (SandPiper then scopes lint_off MULTIDRIVEN around state that
+# --clkGate gives per-element clocks).
 # The Makerchip extension's "Run TT Flow" button reads SANDPIPER_ARGS from this line, so keep it a one-line `=`.
-SANDPIPER_ARGS = --inlineGen --noline --clkAlways --bestsv --iArgs
+SANDPIPER_ARGS = --inlineGen --noline --clkAlways --bestsv --compiler verilator --iArgs
 $(SRC_DIR)/%.sv: $(SRC_DIR)/%.tlv
 	@command -v sandpiper-saas > /dev/null || (echo "Install SandPiper-SaaS: pipx install sandpiper-saas" && exit 1)
 	cd $(SRC_DIR) && sandpiper-saas -i '$(<F)' -o '$(@F)' --outdir . --sv_url_inc $(SANDPIPER_ARGS)
